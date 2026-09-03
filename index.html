@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors — Premium</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" />
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div class="game-wrap">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="game-title">
+      <i class="ti ti-trophy" aria-hidden="true"></i>
+      Rock Paper Scissors
+    </div>
+    <div class="header-btns">
+      <button class="icon-btn" id="muteBtn" title="Toggle sound" aria-label="Toggle sound">
+        <i class="ti ti-volume"></i>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle light/dark theme">
+        <i class="ti ti-moon"></i>
+      </button>
+      <button class="icon-btn" id="pauseBtn" title="Pause/Resume" aria-label="Pause or resume game">
+        <i class="ti ti-player-pause"></i>
+      </button>
+      <button class="icon-btn" id="resetBtn" title="Reset game" aria-label="Reset game">
+        <i class="ti ti-refresh"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- SETTINGS BAR -->
+  <div class="settings-bar" role="group" aria-label="Game settings">
+    <div class="seg-group">
+      <span class="seg-label">Mode</span>
+      <button class="seg-btn active" data-mode="classic" onclick="setMode(this)">Classic</button>
+      <button class="seg-btn" data-mode="bo3" onclick="setMode(this)">Best of 3</button>
+      <button class="seg-btn" data-mode="bo5" onclick="setMode(this)">Best of 5</button>
+      <button class="seg-btn" data-mode="bo10" onclick="setMode(this)">Best of 10</button>
+      <button class="seg-btn" data-mode="endless" onclick="setMode(this)">Endless</button>
+    </div>
+    <div class="seg-group">
+      <span class="seg-label">AI</span>
+      <button class="seg-btn active" data-diff="easy" onclick="setDiff(this)">Easy</button>
+      <button class="seg-btn" data-diff="medium" onclick="setDiff(this)">Medium</button>
+      <button class="seg-btn" data-diff="hard" onclick="setDiff(this)">Hard</button>
+    </div>
+  </div>
+
+  <!-- SCORE PANEL -->
+  <div class="score-panel" aria-label="Scores">
+    <div class="score-card">
+      <div class="score-label">You</div>
+      <div class="score-num player-color" id="playerScore">0</div>
+    </div>
+    <div class="score-center">
+      <div class="vs-badge">VS</div>
+      <div class="streak-bar" id="streakBar" aria-live="polite"></div>
+    </div>
+    <div class="score-card">
+      <div class="score-label">AI</div>
+      <div class="score-num cpu-color" id="cpuScore">0</div>
+    </div>
+  </div>
+
+  <!-- BEST-OF PROGRESS PIPS -->
+  <div id="ringRow" class="ring-wrap" style="display:none" aria-label="Round progress"></div>
+
+  <!-- ARENA -->
+  <div class="arena" aria-label="Game arena">
+    <div class="choice-card player-card">
+      <div class="choice-label">Your pick</div>
+      <span class="choice-emoji" id="playerEmoji">🤔</span>
+      <div class="choice-name" id="playerName">—</div>
+    </div>
+    <div class="result-badge">
+      <div class="result-text" id="resultText">?</div>
+    </div>
+    <div class="choice-card cpu-card">
+      <div class="choice-label">AI pick</div>
+      <span class="choice-emoji" id="cpuEmoji">🤖</span>
+      <div class="choice-name" id="cpuName">—</div>
+    </div>
+  </div>
+
+  <!-- CHOICE BUTTONS -->
+  <div class="choices-section">
+    <div class="choices-label">Choose your move — keyboard: R / P / S</div>
+    <div class="choices-grid" role="group" aria-label="Make your move">
+      <button class="choice-btn" onclick="play('rock')" aria-label="Rock">
+        <span class="btn-emoji">🪨</span>
+        <div class="btn-label">Rock</div>
+        <span class="kbd" aria-hidden="true">R</span>
+      </button>
+      <button class="choice-btn" onclick="play('paper')" aria-label="Paper">
+        <span class="btn-emoji">📄</span>
+        <div class="btn-label">Paper</div>
+        <span class="kbd" aria-hidden="true">P</span>
+      </button>
+      <button class="choice-btn" onclick="play('scissors')" aria-label="Scissors">
+        <span class="btn-emoji">✂️</span>
+        <div class="btn-label">Scissors</div>
+        <span class="kbd" aria-hidden="true">S</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- INFO PILLS -->
+  <div class="mode-info" aria-label="Game info">
+    <div class="info-pill">
+      <i class="ti ti-brain" aria-hidden="true"></i>
+      Difficulty: <span id="diffLabel">Easy</span>
+    </div>
+    <div class="info-pill">
+      <i class="ti ti-flame" aria-hidden="true"></i>
+      Streak: <span id="streakLabel">0</span>
+    </div>
+    <div class="info-pill">
+      <i class="ti ti-equal" aria-hidden="true"></i>
+      Draws: <span id="drawLabel">0</span>
+    </div>
+    <div class="info-pill">
+      <i class="ti ti-hash" aria-hidden="true"></i>
+      Games: <span id="totalLabel">0</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" role="tab" aria-selected="true"  onclick="showTab('history',this)">
+      <i class="ti ti-history" aria-hidden="true"></i> History
+    </button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('stats',this)">
+      <i class="ti ti-chart-bar" aria-hidden="true"></i> Stats
+    </button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('achievements',this)">
+      <i class="ti ti-award" aria-hidden="true"></i> Achievements
+    </button>
+  </div>
+
+  <!-- TAB: HISTORY -->
+  <div id="tab-history" role="tabpanel">
+    <div class="history-list" id="historyList">
+      <div class="empty-state">No games yet — make your first move!</div>
+    </div>
+  </div>
+
+  <!-- TAB: STATS -->
+  <div id="tab-stats" role="tabpanel" style="display:none">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val win-color" id="sWin">0%</div>
+        <div class="stat-lbl">Win rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val lose-color" id="sLose">0%</div>
+        <div class="stat-lbl">Loss rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val draw-color" id="sDraw">0%</div>
+        <div class="stat-lbl">Draw rate</div>
+      </div>
+    </div>
+    <div id="pickStats" class="pick-stats"></div>
+    <div class="stat-card stat-streak">
+      <div class="stat-val accent-color" id="sStreak">0</div>
+      <div class="stat-lbl">Longest win streak</div>
+    </div>
+  </div>
+
+  <!-- TAB: ACHIEVEMENTS -->
+  <div id="tab-achievements" role="tabpanel" style="display:none">
+    <div class="ach-grid" id="achGrid"></div>
+  </div>
+
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
